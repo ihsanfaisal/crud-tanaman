@@ -134,3 +134,9 @@ export async function ubahdataTanaman(id, namaTanaman, warna, jenis) {
   // alihkan ke halaman daftar tanaman
   window.location.href = 'daftar.html'
 }
+
+export async function hapusTanaman(id) {
+  await deleteDoc(doc(db, "tanaman", id))
+  alert("yakin ingin menghapus data ini?")
+  daftarTanaman()
+}
