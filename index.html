@@ -10,12 +10,22 @@
   <body>
     <h1>Database Tanaman</h1>
 
-    <img src="tanaman.png">
+    <img src="tanaman.png" />
 
     <ul>
       <li><a href="daftar.html">Daftar Tanaman</a></li>
+      <li><a href="#" id="logout">Logout</a></li>
     </ul>
 
     <script src="auth.js"></script>
+    <script type="module">
+      import { logout } from './main.js'
+
+      const logoutLink = document.getElementById('logout')
+      logoutLink.addEventListener('click', (e) => {
+        e.preventDefault()
+        logout()
+      })
+    </script>
   </body>
 </html>

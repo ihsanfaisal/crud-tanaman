@@ -8,7 +8,9 @@ import {
     deleteDoc,
     updateDoc,
     doc,
-    getDoc
+    getDoc,
+    query,
+    where
 } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js"
 
 // GANTI DENGAN FIREBASE CONFIG ANDA
@@ -24,6 +26,50 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig)
 const db = getFirestore(app)
 const tanamanCollection = collection(db, "tanaman")
+
+// fungsi untuk login
+export async function login() {
+    const username = document.getElementById("username").value
+    const password = document.getElementById("password").value
+
+    const q = query(
+        collection(db, "users"),
+        where("username", "==", username),
+        where("password", "==", password)
+    )
+
+    const querySnapshot = await getDocs(collection(db, "users"))
+
+    let ketemu = false
+
+    querySnapshot.forEach((doc) => {
+        const data = doc.data()
+
+        if (data.username === username && data.password === password) {
+            ketemu = true
+        }
+    })
+
+    if (ketemu) {
+        // simpan status login di localStorage
+        localStorage.setItem("isLogin", "true")
+
+        document.getElementById("status").innerText = "Login berhasil"
+        // redirect
+        window.location.href = "index.html"
+    } else {
+        document.getElementById("status").innerText = "Username atau password salah"
+    }
+}
+
+// fungsi untuk logout
+export function logout() {
+    // hapus status login dari localStorage
+    localStorage.removeItem("isLogin")
+
+    // redirect ke halaman login
+    window.location.href = "login.html"
+}
 
 //fungsi untuk menampilkan daftar tanaman
 export async function daftarTanaman() {
@@ -117,26 +163,26 @@ export async function tambahTanaman() {
 // fungsi untuk mengambil data tanaman bedasarkan id
 // agar data ditampilkan di form ubah
 export async function ambildataTanaman(id) {
-  const docRef = doc(db, "tanaman", id)
-  const docSnap = await getDoc(docRef)
+    const docRef = doc(db, "tanaman", id)
+    const docSnap = await getDoc(docRef)
 
-  return await docSnap.data()
+    return await docSnap.data()
 }
 
 // fungsi untuk mengubah data tanaman
 export async function ubahdataTanaman(id, namaTanaman, warna, jenis) {
-  // mengubah data di firestore
-  await updateDoc(doc(db, "tanaman", id), {
-    namaTanaman: namaTanaman,
-    warna: warna,
-    jenis: jenis,
-  })
-  // alihkan ke halaman daftar tanaman
-  window.location.href = 'daftar.html'
+    // mengubah data di firestore
+    await updateDoc(doc(db, "tanaman", id), {
+        namaTanaman: namaTanaman,
+        warna: warna,
+        jenis: jenis,
+    })
+    // alihkan ke halaman daftar tanaman
+    window.location.href = 'daftar.html'
 }
 
 export async function hapusTanaman(id) {
-  await deleteDoc(doc(db, "tanaman", id))
-  alert("yakin ingin menghapus data ini?")
-  daftarTanaman()
+    await deleteDoc(doc(db, "tanaman", id))
+    alert("yakin ingin menghapus data ini?")
+    daftarTanaman()
 }
